@@ -1,0 +1,50 @@
+INNERTUBE_BASE_URL = "https://music.youtube.com/youtubei/v1"
+YOUTUBE_INNERTUBE_BASE_URL = "https://www.youtube.com/youtubei/v1"
+
+SONGS_SEARCH_PARAMS = "EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D"
+
+WEB_REMIX_CLIENT_NAME = "WEB_REMIX"
+WEB_REMIX_CLIENT_VERSION = "1.20260707.12.00"
+WEB_REMIX_CLIENT_ID = "67"
+WEB_REMIX_ORIGIN = "https://music.youtube.com"
+WEB_REMIX_REFERER = "https://music.youtube.com/"
+WEB_REMIX_USER_AGENT = "Mozilla/5.0"
+
+WEB_REMIX_CLIENT = {
+    "name": WEB_REMIX_CLIENT_NAME,
+    "version": WEB_REMIX_CLIENT_VERSION,
+    "id": WEB_REMIX_CLIENT_ID,
+    "origin": WEB_REMIX_ORIGIN,
+    "referer": WEB_REMIX_REFERER,
+    "user_agent": WEB_REMIX_USER_AGENT,
+}
+
+ANDROID_MUSIC_CLIENT_NAME = "ANDROID_MUSIC"
+ANDROID_MUSIC_CLIENT_VERSION = "7.27.52"
+ANDROID_MUSIC_CLIENT_ID = "21"
+ANDROID_MUSIC_ORIGIN = "https://www.youtube.com"
+ANDROID_MUSIC_REFERER = "https://www.youtube.com/"
+ANDROID_MUSIC_USER_AGENT = (
+    "com.google.android.apps.youtube.music/7.27.52 "
+    "(Linux; U; Android 15; en_US; Pixel 9 Pro; "
+    "Build/AP4A.250205.002; Cronet/132.0.6834.79) gzip"
+)
+
+ANDROID_MUSIC_CLIENT = {
+    "name": ANDROID_MUSIC_CLIENT_NAME,
+    "version": ANDROID_MUSIC_CLIENT_VERSION,
+    "id": ANDROID_MUSIC_CLIENT_ID,
+    "origin": ANDROID_MUSIC_ORIGIN,
+    "referer": ANDROID_MUSIC_REFERER,
+    "user_agent": ANDROID_MUSIC_USER_AGENT,
+}
+
+DEFAULT_LANGUAGE = "en"
+DEFAULT_COUNTRY = "US"
+DEFAULT_SEARCH_LIMIT = 10
+MAX_SEARCH_LIMIT = 20
+
+REQUEST_TIMEOUT = 20.0
+MAX_RETRIES = 2
+
+API_VERSION = "1.0.0"
