@@ -137,8 +137,8 @@ flowchart TD
 ### 1. Clone Repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
-cd YOUR_REPOSITORY_NAME
+git clone https://github.com/Voravit09/ytmusic-lyrics-api.git
+cd ytmusic-lyrics-api
 ```
 
 ### 2. Install Dependencies
