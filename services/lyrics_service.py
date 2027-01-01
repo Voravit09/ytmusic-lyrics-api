@@ -1,7 +1,11 @@
 import re
 
 from clients.ytmusic_client import YTMusicClient
-from core.constants import SONGS_SEARCH_PARAMS
+from core.constants import (
+    DEFAULT_LANGUAGE,
+    DEFAULT_COUNTRY,
+    SONGS_SEARCH_PARAMS,
+)
 from core.exceptions import (
     LyricsAPIException,
     TrackNotFoundError,
@@ -21,10 +25,12 @@ from formatters.json_formatter import format_json
 from formatters.lrc_formatter import format_lrc
 from formatters.txt_formatter import format_txt
 
+
 logger = get_logger(__name__)
 
 VIDEO_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{11}")
 MAX_LYRICS_CANDIDATES = 5
+
 
 def _build_track_info(
     video_id: str,
@@ -64,16 +70,15 @@ def _build_track_info(
         "album": album,
     }
 
+
 async def _fetch_lyrics_for_video_id(
     client: YTMusicClient,
     video_id: str,
+    hl: str = DEFAULT_LANGUAGE,
+    gl: str = DEFAULT_COUNTRY,
 ) -> tuple[dict | None, dict]:
-    """
-    Fetch /next metadata and /browse lyrics for a single videoId.
-    Returns (lyrics_data, next_metadata).
-    """
-    logger.info("Getting lyrics endpoint: %s", video_id)
-    next_response = await client.next(video_id)
+    logger.info("Getting lyrics endpoint: %s (hl=%s, gl=%s)", video_id, hl, gl)
+    next_response = await client.next(video_id, hl=hl, gl=gl)
     next_meta = extract_track_metadata_from_next(next_response, video_id)
 
     endpoint = extract_lyrics_endpoint(next_response)
@@ -85,13 +90,16 @@ async def _fetch_lyrics_for_video_id(
     if not browse_id:
         return None, next_meta
 
-    logger.info("Requesting ANDROID_MUSIC browseId: %s", browse_id)
+    logger.info("Requesting ANDROID_MUSIC browseId: %s (hl=%s, gl=%s)", browse_id, hl, gl)
     browse_response = await client.browse(
         browse_id=browse_id,
         params=params,
+        hl=hl,
+        gl=gl,
     )
     lyrics_data = parse_lyrics(browse_response)
     return lyrics_data, next_meta
+
 
 async def get_lyrics(
     video_id: str | None = None,
@@ -99,6 +107,8 @@ async def get_lyrics(
     artist: str | None = None,
     album: str | None = None,
     output_format: str = "default",
+    hl: str = DEFAULT_LANGUAGE,
+    gl: str = DEFAULT_COUNTRY,
 ):
     allowed_formats = {"default", "json", "lrc", "plain"}
 
@@ -116,7 +126,12 @@ async def get_lyrics(
 
     try:
         if video_id:
-            lyrics_data, next_meta = await _fetch_lyrics_for_video_id(client, video_id)
+            lyrics_data, next_meta = await _fetch_lyrics_for_video_id(
+                client,
+                video_id,
+                hl=hl,
+                gl=gl,
+            )
             if not lyrics_data:
                 raise LyricsNotFoundError()
 
@@ -128,13 +143,15 @@ async def get_lyrics(
                 raise TrackNotFoundError()
 
             query = " ".join(query_parts)
-            logger.info("Searching track for lyrics: %s", query)
+            logger.info("Searching track for lyrics: %s (hl=%s, gl=%s)", query, hl, gl)
 
             candidates: list[dict] = []
             seen_ids: set[str] = set()
 
             songs_response = await client.search(
                 query=query,
+                hl=hl,
+                gl=gl,
                 params=SONGS_SEARCH_PARAMS,
             )
             for item in parse_search_results(songs_response):
@@ -144,7 +161,11 @@ async def get_lyrics(
                     candidates.append(item)
 
             if not candidates:
-                general_response = await client.search(query=query)
+                general_response = await client.search(
+                    query=query,
+                    hl=hl,
+                    gl=gl,
+                )
                 for item in parse_search_results(general_response):
                     vid = item.get("videoId")
                     if vid and vid not in seen_ids:
@@ -168,7 +189,12 @@ async def get_lyrics(
 
             for candidate in ranked[:MAX_LYRICS_CANDIDATES]:
                 cand_vid = candidate["videoId"]
-                lyrics_data, next_meta = await _fetch_lyrics_for_video_id(client, cand_vid)
+                lyrics_data, next_meta = await _fetch_lyrics_for_video_id(
+                    client,
+                    cand_vid,
+                    hl=hl,
+                    gl=gl,
+                )
                 if not lyrics_data:
                     continue
 

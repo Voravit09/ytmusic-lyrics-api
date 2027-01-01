@@ -14,6 +14,7 @@ from core.innertube import (
     create_browse_payload,
 )
 
+
 class YTMusicClient:
     def __init__(self):
         self.client = httpx.AsyncClient(
@@ -99,8 +100,14 @@ class YTMusicClient:
     async def next(
         self,
         video_id: str,
+        hl: str = DEFAULT_LANGUAGE,
+        gl: str = DEFAULT_COUNTRY,
     ) -> dict:
-        payload = create_next_payload(video_id)
+        payload = create_next_payload(
+            video_id=video_id,
+            hl=hl,
+            gl=gl,
+        )
 
         return await self._post(
             client_config=WEB_REMIX_CLIENT,
@@ -112,10 +119,14 @@ class YTMusicClient:
         self,
         browse_id: str,
         params: str | None = None,
+        hl: str = DEFAULT_LANGUAGE,
+        gl: str = DEFAULT_COUNTRY,
     ) -> dict:
         payload = create_browse_payload(
             browse_id=browse_id,
             params=params,
+            hl=hl,
+            gl=gl,
         )
 
         return await self._post(

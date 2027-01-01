@@ -1,11 +1,14 @@
 from fastapi import APIRouter, HTTPException, Query
 
+from core.constants import DEFAULT_LANGUAGE, DEFAULT_COUNTRY
 from core.exceptions import LyricsAPIException
 from core.logging import get_logger
 from services.lyrics_service import get_lyrics
 
+
 router = APIRouter()
 logger = get_logger(__name__)
+
 
 @router.get("/lyrics")
 async def lyrics(
@@ -14,12 +17,16 @@ async def lyrics(
     artist: str | None = Query(default=None),
     album: str | None = Query(default=None),
     format: str = Query(default="default"),
+    hl: str = Query(default=DEFAULT_LANGUAGE),
+    gl: str = Query(default=DEFAULT_COUNTRY),
 ):
     videoId = videoId.strip() if videoId else None
     title = title.strip() if title else None
     artist = artist.strip() if artist else None
     album = album.strip() if album else None
     format = format.strip().lower()
+    hl = hl.strip() or DEFAULT_LANGUAGE
+    gl = gl.strip() or DEFAULT_COUNTRY
 
     allowed_formats = {"default", "json", "lrc", "plain"}
 
@@ -48,6 +55,8 @@ async def lyrics(
             artist=artist,
             album=album,
             output_format=format,
+            hl=hl,
+            gl=gl,
         )
 
         return result

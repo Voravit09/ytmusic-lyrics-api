@@ -7,6 +7,7 @@ from core.constants import (
     DEFAULT_COUNTRY,
 )
 
+
 def create_context(
     client_name: str,
     client_version: str,
@@ -22,6 +23,7 @@ def create_context(
         }
     }
 
+
 def create_web_remix_context(
     hl: str = DEFAULT_LANGUAGE,
     gl: str = DEFAULT_COUNTRY,
@@ -33,11 +35,18 @@ def create_web_remix_context(
         gl=gl,
     )
 
-def create_android_music_context() -> dict:
+
+def create_android_music_context(
+    hl: str = DEFAULT_LANGUAGE,
+    gl: str = DEFAULT_COUNTRY,
+) -> dict:
     return create_context(
         client_name=ANDROID_MUSIC_CLIENT_NAME,
         client_version=ANDROID_MUSIC_CLIENT_VERSION,
+        hl=hl,
+        gl=gl,
     )
+
 
 def create_search_payload(
     query: str,
@@ -53,18 +62,26 @@ def create_search_payload(
         payload["params"] = params
     return payload
 
-def create_next_payload(video_id: str) -> dict:
+
+def create_next_payload(
+    video_id: str,
+    hl: str = DEFAULT_LANGUAGE,
+    gl: str = DEFAULT_COUNTRY,
+) -> dict:
     return {
-        "context": create_web_remix_context(),
+        "context": create_web_remix_context(hl, gl),
         "videoId": video_id,
     }
+
 
 def create_browse_payload(
     browse_id: str,
     params: str | None = None,
+    hl: str = DEFAULT_LANGUAGE,
+    gl: str = DEFAULT_COUNTRY,
 ) -> dict:
     payload = {
-        "context": create_android_music_context(),
+        "context": create_android_music_context(hl, gl),
         "browseId": browse_id,
     }
 
