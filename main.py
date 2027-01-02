@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from api.v1.router import router as v1_router
 
@@ -13,6 +14,14 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
+
 @app.get("/", tags=["Root"])
 async def root():
     return {
@@ -22,5 +31,6 @@ async def root():
         "docs": "/docs",
         "api": "/api/v1",
     }
+
 
 app.include_router(v1_router, prefix="/api/v1")
